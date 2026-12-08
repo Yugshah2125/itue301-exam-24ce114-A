@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function NavBar() {
@@ -10,46 +10,55 @@ export default function NavBar() {
     navigate('/');
   };
 
+  const navLinkClass = ({ isActive }, extraClass = '') =>
+    `nav-link${extraClass ? ` ${extraClass}` : ''}${isActive ? ' nav-link-active' : ''}`;
+
   return (
     <header className="navbar">
-      <div className="navbar-brand">
-        <Link to="/" className="brand-link">
-          SwiftParcel
-        </Link>
-      </div>
-
-      <nav className="navbar-links" aria-label="Main navigation">
-        <Link to="/" className="nav-link">
-          Login
-        </Link>
-        <Link to="/book" className="nav-link">
-          Book Parcel
-        </Link>
-        <Link to="/my-parcels" className="nav-link">
-          My Parcels
-        </Link>
-        {role === 'agent' && (
-          <Link to="/agent" className="nav-link nav-link-agent">
-            Agent Panel
+      <div className="navbar-inner">
+        <div className="navbar-brand">
+          <Link to="/" className="brand-link">
+            <span className="brand-dot" aria-hidden="true" />
+            SwiftParcel
           </Link>
-        )}
-      </nav>
+        </div>
 
-      <div className="navbar-actions">
-        {token && (
-          <>
-            {customer?.name && (
-              <span className="nav-user">Hi, {customer.name}</span>
-            )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="btn btn-outline btn-sm"
+        <nav className="navbar-links" aria-label="Main navigation">
+          <NavLink to="/" end className={(state) => navLinkClass(state)}>
+            Login
+          </NavLink>
+          <NavLink to="/book" className={(state) => navLinkClass(state)}>
+            Book Parcel
+          </NavLink>
+          <NavLink to="/my-parcels" className={(state) => navLinkClass(state)}>
+            My Parcels
+          </NavLink>
+          {role === 'agent' && (
+            <NavLink
+              to="/agent"
+              className={(state) => navLinkClass(state, 'nav-link-agent')}
             >
-              Logout
-            </button>
-          </>
-        )}
+              Agent Panel
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="navbar-actions">
+          {token && (
+            <>
+              {customer?.name && (
+                <span className="nav-user">Hi, {customer.name}</span>
+              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="btn btn-outline btn-sm"
+              >
+                Logout
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

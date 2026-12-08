@@ -8,11 +8,14 @@ export default function AgentPanel() {
         </p>
       </div>
 
-      <div className="card placeholder-card">
-        <h2>Agent Queue</h2>
-        <p>
+      <div className="card agent-queue-card">
+        <div className="agent-queue-header">
+          <h2>Agent Queue</h2>
+          <span className="agent-queue-badge">Operations</span>
+        </div>
+        <div className="agent-queue-empty">
           Active parcels awaiting status updates will appear here once connected to the API.
-        </p>
+        </div>
       </div>
     </section>
   );

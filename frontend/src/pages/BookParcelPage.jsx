@@ -94,7 +94,7 @@ export default function BookParcelPage() {
 
   return (
     <section className="page-container">
-      <div className="card form-card">
+      <div className="card form-card booking-card">
         <h1>Book a Parcel</h1>
         <p className="subtitle">
           Enter shipment details to get an instant rate estimate and book your courier.
@@ -158,15 +158,40 @@ export default function BookParcelPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="serviceType">Service Type</label>
-            <select
-              id="serviceType"
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value)}
+            <label id="serviceTypeLabel">Service Type</label>
+            <div
+              className="service-options"
+              role="radiogroup"
+              aria-labelledby="serviceTypeLabel"
             >
-              <option value="standard">Standard</option>
-              <option value="express">Express (1.5x)</option>
-            </select>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={serviceType === 'standard'}
+                className={`service-card${serviceType === 'standard' ? ' active' : ''}`}
+                onClick={() => setServiceType('standard')}
+              >
+                <div className="service-card-top">
+                  <span className="service-card-title">Standard</span>
+                  <span className="service-card-rate">1x rate</span>
+                </div>
+                <span className="service-card-desc">Reliable 3–5 day delivery</span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={serviceType === 'express'}
+                className={`service-card${serviceType === 'express' ? ' active' : ''}`}
+                onClick={() => setServiceType('express')}
+              >
+                <div className="service-card-top">
+                  <span className="service-card-title">Express</span>
+                  <span className="service-card-rate">1.5x rate</span>
+                </div>
+                <span className="service-card-desc">Priority next-day dispatch</span>
+              </button>
+            </div>
           </div>
 
           <div className="estimate-box">
