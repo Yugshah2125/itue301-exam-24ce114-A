@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import client from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
@@ -9,24 +12,80 @@ export default function LoginPage() {
     password: '',
   });
   const [statusMessage, setStatusMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleToggleMode = () => {
-    setIsRegister((prev) => !prev);
+  const resetMessages = () => {
     setStatusMessage('');
+    setErrorMessage('');
   };
 
-  const handleSubmit = (e) => {
+  const handleToggleMode = () => {
+    setIsRegister((prev) => !prev);
+    resetMessages();
+  };
+
+  const navigateByRole = (data) => {
+    const role = data?.role ?? data?.customer?.role ?? data?.user?.role;
+    navigate(role === 'agent' ? '/agent' : '/my-parcels');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatusMessage(
-      isRegister
-        ? 'Registration form submitted (ready for API wiring).'
-        : 'Login form submitted (ready for API wiring).'
-    );
+    resetMessages();
+    setSubmitting(true);
+
+    try {
+      if (isRegister) {
+        const res = await client.post('/auth/register', {
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          password: formData.password,
+        });
+
+        if (res.data?.token) {
+          login(res.data);
+          navigateByRole(res.data);
+          return;
+        }
+
+        try {
+          const loginRes = await client.post('/auth/login', {
+            email: formData.email,
+            password: formData.password,
+          });
+          login(loginRes.data);
+          navigateByRole(loginRes.data);
+        } catch {
+          setIsRegister(false);
+          setStatusMessage('Registration successful! Please sign in with your credentials.');
+        }
+      } else {
+        const res = await client.post('/auth/login', {
+          email: formData.email,
+          password: formData.password,
+        });
+        login(res.data);
+        navigateByRole(res.data);
+      }
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.message ||
+        'Authentication failed. Please try again.';
+      setErrorMessage(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -49,7 +108,7 @@ export default function LoginPage() {
             className={`toggle-btn ${!isRegister ? 'active' : ''}`}
             onClick={() => {
               setIsRegister(false);
-              setStatusMessage('');
+              resetMessages();
             }}
           >
             Login
@@ -61,7 +120,7 @@ export default function LoginPage() {
             className={`toggle-btn ${isRegister ? 'active' : ''}`}
             onClick={() => {
               setIsRegister(true);
-              setStatusMessage('');
+              resetMessages();
             }}
           >
             Register
@@ -125,14 +184,30 @@ export default function LoginPage() {
             />
           </div>
 
+          {errorMessage && (
+            <p className="error-banner" role="alert">
+              {errorMessage}
+            </p>
+          )}
+
           {statusMessage && (
             <p className="info-banner" role="status">
               {statusMessage}
             </p>
           )}
 
-          <button type="submit" className="btn btn-primary btn-full">
-            {isRegister ? 'Register' : 'Login'}
+          <button
+            type="submit"
+            className="btn btn-primary btn-full"
+            disabled={submitting}
+          >
+            {submitting
+              ? isRegister
+                ? 'Registering...'
+                : 'Signing in...'
+              : isRegister
+              ? 'Register'
+              : 'Login'}
           </button>
         </form>
 
