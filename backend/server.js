@@ -3,6 +3,7 @@ const dotenv = require('dotenv');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
+require('./listeners/notificationListener');
 const requestLogger = require('./middleware/requestLogger');
 const authRoutes = require('./routes/authRoutes');
 const hubRoutes = require('./routes/hubRoutes');

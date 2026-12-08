@@ -1,5 +1,7 @@
 const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
+const Customer = require('../models/Customer');
+const parcelEvents = require('../events/parcelEvents');
 
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
@@ -38,9 +40,15 @@ const createParcel = async (req, res, next) => {
       charge,
     });
 
-    return res.status(201).json({
-      success: true,
-      parcel,
+    const customer = await Customer.findById(req.user.id).select('email');
+    const customerEmail = customer ? customer.email : undefined;
+
+    res.status(201).json(parcel);
+
+    parcelEvents.emit('parcel-booked', {
+      trackingId: parcel.trackingId,
+      destinationCity: parcel.destinationCity,
+      customerEmail,
     });
   } catch (error) {
     next(error);
